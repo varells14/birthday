@@ -19,7 +19,7 @@ html,body{height:100%;height:100dvh;background:var(--bg);color:var(--cream);font
 @keyframes f3{to{transform:translate(-10vw,20vh) scale(1.3)}}
 canvas{position:fixed;inset:0;pointer-events:none}
 @keyframes tw{50%{opacity:.4}}
-main{position:relative;z-index:2;height:100vh;height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:2vh 16px}
+main{position:relative;z-index:2;height:100vh;height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:2vh 16px;transition:opacity .8s}
 .eyebrow{font-size:13px;letter-spacing:.5em;color:var(--gold);text-transform:uppercase;margin-bottom:2.5vh;animation:rise 1.2s both}
 h1{font-family:'Cinzel',serif;font-weight:500;font-size:clamp(30px,min(8vw,12vh),96px);line-height:1.05;text-transform:uppercase;letter-spacing:.02em;
 background:linear-gradient(90deg,#e8a5a0 0%,#c9985c 22%,#f6e8c8 50%,#c9985c 70%,#e8a5a0 100%);background-size:200% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:rise 1.4s .15s both,shine 8s linear infinite;filter:drop-shadow(0 0 30px rgba(227,196,143,.25))}
@@ -82,13 +82,46 @@ background:linear-gradient(90deg,#e8a5a0 0%,#c9985c 22%,#f6e8c8 50%,#c9985c 70%,
 .timers .l{font-size:10px;margin-top:1vh}
 .timers .sep{font-size:clamp(18px,2vw,26px);padding-top:6px}
 @media(max-width:640px){.timers{flex-direction:column;align-items:center;gap:1.2vh}.timers .n{font-size:clamp(26px,min(8.5vw,6vh),40px)}.timers .u{min-width:clamp(54px,17vw,76px)}.timers .sep{display:block}.tlabel{padding-bottom:.6vh}}
+
+/* ===== GALERI FOTO ===== */
+#stage{position:fixed;inset:0;z-index:5;display:none}
+#stage.on{display:block}
+#gal{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3vh;padding:16px}
+.gt{font-family:'Cinzel',serif;font-weight:500;font-size:clamp(16px,3.4vh,28px);letter-spacing:.4em;color:var(--gold);text-transform:uppercase;text-shadow:0 0 24px rgba(227,196,143,.35);animation:rise 1s both;transition:opacity .6s}
+.grid{display:grid;grid-template-columns:repeat(3,auto);gap:clamp(10px,2vw,22px);justify-content:center}
+.ph{width:min(26vw,calc(36vh*.75),210px);aspect-ratio:3/4;border-radius:18px;overflow:hidden;border:1px solid rgba(227,196,143,.45);background:linear-gradient(135deg,#3c3050,#6b5a3e);box-shadow:0 14px 40px rgba(0,0,0,.5),0 0 24px rgba(227,196,143,.12);opacity:0;transform:translateY(40px) scale(.85) rotate(var(--r,-3deg));transition:opacity .8s,transform .9s cubic-bezier(.2,.9,.3,1.2)}
+.ph.show{opacity:1;transform:none}
+.ph img,.big img{width:100%;height:100%;object-fit:cover;display:block}
+#gal.out .ph{opacity:0!important;transform:scale(.8)!important;transition:opacity .6s,transform .6s}
+#gal.out .gt,#gal.out .nbtn{animation:none!important;opacity:0;transition:opacity .5s}
+.mimg{display:none;width:96px;height:96px;margin:0 auto 18px;border-radius:50%;object-fit:cover;border:2px solid rgba(227,196,143,.7);box-shadow:0 0 30px rgba(227,196,143,.35)}
+.finact{position:absolute;left:0;right:0;bottom:4vh;display:flex;justify-content:center}
+.nbtn{display:none;align-items:center;padding:min(2vh,16px) 44px;border-radius:40px;border:1px solid rgba(227,196,143,.6);background:rgba(227,196,143,.07);color:var(--gold);font:500 13px 'Figtree';letter-spacing:.32em;cursor:pointer;transition:background .4s,box-shadow .4s}
+.nbtn.show{display:inline-flex;animation:rise 1s both,glow 3s ease-in-out infinite}
+.nbtn:hover{background:rgba(227,196,143,.2);box-shadow:0 0 40px rgba(227,196,143,.4)}
+.big{position:fixed;z-index:6;border-radius:18px;overflow:hidden;border:1px solid rgba(227,196,143,.6);box-shadow:0 20px 70px rgba(0,0,0,.6),0 0 50px rgba(227,196,143,.25);transition:left 1.2s cubic-bezier(.65,0,.25,1),top 1.2s cubic-bezier(.65,0,.25,1),width 1.2s cubic-bezier(.65,0,.25,1),height 1.2s cubic-bezier(.65,0,.25,1)}
+.big.noanim{transition:none}
+#finale{position:absolute;inset:0;display:none;align-items:center;justify-content:center;gap:clamp(24px,5vw,70px);padding:24px clamp(20px,6vw,90px) 90px;opacity:0;transition:opacity 1.2s}
+#finale.on{display:flex}
+#finale.vis{opacity:1}
+.ftext{flex:1;max-width:620px;max-height:80vh;overflow:auto;white-space:pre-wrap;font-size:clamp(15px,2.1vh + .5vw,22px);line-height:1.9;color:var(--cream);text-shadow:0 0 18px rgba(232,165,160,.3);scrollbar-width:none}
+.ftext::-webkit-scrollbar{display:none}
+.ftext.typing::after{content:'';display:inline-block;width:2px;height:1.1em;background:var(--rose);margin-left:4px;vertical-align:-.15em;animation:blink .8s steps(1) infinite}
+#slot{width:min(30vw,calc(52vh*.75),340px);aspect-ratio:3/4;flex:none}
+@media(max-width:640px){
+  .grid{grid-template-columns:repeat(2,auto)}
+  .ph{width:min(40vw,calc(23vh*.75),170px)}
+  #finale{flex-direction:column;gap:2.4vh;padding:20px 20px 80px}
+  #slot{order:-1;width:min(44vw,calc(30vh*.75));}
+  .ftext{max-height:48vh;font-size:clamp(14px,2.1vh,17px);line-height:1.8}
+}
 </style>
 </head>
 <body>
 <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
 <canvas id="c"></canvas>
 
-<main>
+<main id="mainView">
   <div class="eyebrow" id="eyebrow">Menghitung hari</div>
   <h1 id="title">Nanas Special Day</h1>
   <div class="sub" id="sub">IS COMING</div>
@@ -112,16 +145,31 @@ background:linear-gradient(90deg,#e8a5a0 0%,#c9985c 22%,#f6e8c8 50%,#c9985c 70%,
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0"/></svg>
     Open Your Gift
   </button>
-  </main>
+</main>
+
+<!-- GALERI + FINALE -->
+<div id="stage">
+  <div id="gal">
+    <div class="gt">Kenangan Kita ✦</div>
+    <div class="grid" id="grid"></div>
+    <button class="nbtn" id="next2">NEXT</button>
+  </div>
+  <div id="finale">
+    <div class="ftext" id="ftext"></div>
+    <div id="slot"></div>
+    <div class="finact"><button class="nbtn" id="next3">NEXT</button></div>
+  </div>
+</div>
 
 <div id="yt"></div>
 
 <div class="modal" id="modal">
   <div class="card">
+    <img class="mimg" id="mimg" src="image/5.jpeg" alt="" onerror="this.style.display='none'">
     <div id="ico" style="font-size:40px;margin-bottom:12px"></div>
     <h2 id="mt">Happy Birthday ✦</h2>
     <p id="mp">Semoga hari ini dipenuhi bahagia, cinta, dan semua hal indah yang kamu impikan.<br>Terima kasih sudah menjadi bagian terbaik dari cerita ini. ♥</p>
-    <button id="close">MENGERTI</button>
+    <button id="close">Next</button>
   </div>
 </div>
 
@@ -143,9 +191,23 @@ const BIRTH_MONTH = 11, BIRTH_DAY = 29, BIRTH_YEAR = 2001; // 29-12-2001
 const PIN = '29122001'; // PIN = tanggal lahir (DDMMYYYY)
 const TEST = location.search.includes('test'); // buka index.html?test untuk coba tombol
 
+const PHOTOS = [1,2,3,4,5,6].map(n => `image/${n}.jpeg`); // foto di folder image/
+const BIG_INDEX = 2; // urutan foto yang membesar lalu mengecil (0 = 1.jpeg, 1 = 2.jpeg, 2 = 3.jpeg, dst)
+
+// Ucapan panjang yang diketik di sebelah kiri (boleh kamu ubah)
+const WISH = `Selamat ulang tahun, Nasheeha Wening Reza 🤍
+
+Hari ini adalah harimu, dan aku ingin kamu tahu betapa berharganya kamu. Terima kasih sudah hadir, menemani, dan membuat hari-hari terasa jauh lebih hangat dari sebelumnya.
+
+Semoga di usia yang baru ini, kamu selalu diberi kesehatan, kebahagiaan yang tak habis-habis, dan rezeki yang mengalir deras. Semoga semua mimpi yang kamu simpan diam-diam satu per satu menjadi nyata.
+
+Tetaplah jadi kamu yang tulus, kuat, dan penuh cahaya. Apa pun yang terjadi, kamu tidak pernah sendirian.
+
+Sekali lagi, selamat ulang tahun. Semoga semesta selalu baik padamu ♥`;
+
 const $ = id => document.getElementById(id);
 const pad = n => String(n).padStart(2,'0');
-let unlocked = false, last = {}, daysLeft = 0;
+let unlocked = false, last = {}, daysLeft = 0, afterGift = false;
 const GIFT_TITLE = 'Happy Birthday ✦';
 const GIFT_TEXT = 'Semoga hari ini dipenuhi bahagia, cinta, dan semua hal indah yang kamu impikan.<br>Terima kasih sudah menjadi bagian terbaik dari cerita ini. ♥';
 
@@ -191,9 +253,11 @@ function tick(){
 }
 tick(); setInterval(tick, 1000);
 
-function showModal(title, html, icon){
+function showModal(title, html, icon, btn, img){
+  $('mimg').style.display = img ? 'block' : 'none';
   $('mt').textContent = title; $('mp').innerHTML = html;
   $('ico').textContent = icon || '';
+  $('close').textContent = btn || 'Next';
   $('modal').classList.add('on');
 }
 $('gift').onclick = () => {
@@ -201,7 +265,7 @@ $('gift').onclick = () => {
     openPin();
   } else {
     showModal('Belum boleh dibuka yaa 🤍',
-      `Kadonya masih terkunci.<br>Tunggu sampai hari ulang tahunnya tiba ya, sabar dulu ✦<br><br><b style="color:var(--gold)">${daysLeft} hari lagi</b>`, '🔒');
+      `Kadonya masih terkunci.<br>Tunggu sampai hari ulang tahunnya tiba ya, sabar dulu ✦<br><br><b style="color:var(--gold)">${daysLeft} hari lagi</b>`, '🔒', 'Tutup');
     const b = $('gift'); b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake');
   }
 };
@@ -213,7 +277,8 @@ function openPin(){
 function checkPin(){
   if($('pin').value === PIN){
     $('pinModal').classList.remove('on');
-    showModal(window.giftTitle || GIFT_TITLE, GIFT_TEXT, '🎁');
+    afterGift = true;
+    showModal(window.giftTitle || GIFT_TITLE, GIFT_TEXT, '', 'Next', true);
     confetti();
   } else {
     $('pinErr').textContent = 'PIN salah, coba lagi ya 🤍';
@@ -227,11 +292,109 @@ $('pin').addEventListener('keydown', e => { if(e.key === 'Enter') checkPin(); })
 $('pin').addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g,''); $('pinErr').textContent = ''; });
 $('pinCancel').onclick = () => $('pinModal').classList.remove('on');
 $('pinModal').onclick = e => { if(e.target === $('pinModal')) $('pinModal').classList.remove('on'); };
-$('close').onclick = () => $('modal').classList.remove('on');
-$('modal').onclick = e => { if(e.target === $('modal')) $('modal').classList.remove('on'); };
 
-const YT_URL = 'https://www.youtube.com/watch?v=OnEjJAyqibo&list=RDOnEjJAyqibo&start_radio=1'; 
-const YT_START = 72; 
+function closeModal(){
+  $('modal').classList.remove('on');
+  if(afterGift){ afterGift = false; startGallery(); }
+}
+$('close').onclick = closeModal;
+$('modal').onclick = e => { if(e.target === $('modal')) closeModal(); };
+
+// ===== GALERI: 6 foto muncul satu-satu =====
+let bigEl = null, galleryStarted = false;
+function startGallery(){
+  if(galleryStarted) return;
+  galleryStarted = true;
+  const main = $('mainView');
+  main.style.opacity = 0; main.style.pointerEvents = 'none';
+  setTimeout(() => { main.style.display = 'none'; }, 800);
+
+  const grid = $('grid');
+  PHOTOS.forEach((src, i) => {
+    const d = document.createElement('div');
+    d.className = 'ph';
+    d.style.setProperty('--r', ((i%2 ? 1 : -1) * (2 + Math.random()*3)).toFixed(1) + 'deg');
+    const im = new Image(); im.src = src; im.alt = 'Foto ' + (i+1);
+    im.onerror = () => im.remove(); // kalau foto tidak ketemu, tetap tampil kartu kosong
+    d.appendChild(im); grid.appendChild(d);
+  });
+  $('stage').classList.add('on');
+
+  const cards = [...grid.children];
+  cards.forEach((c, i) => setTimeout(() => c.classList.add('show'), 900 + i*900));
+  setTimeout(() => $('next2').classList.add('show'), 900 + cards.length*900 + 500);
+}
+
+// ===== NEXT: foto ke-2 membesar -> mengecil, teks mengetik di kiri =====
+let typed = false;
+$('next2').onclick = () => {
+  if(typed) return; typed = true;
+  const gal = $('gal'), card = $('grid').children[BIG_INDEX];
+  const r = card.getBoundingClientRect();
+
+  bigEl = document.createElement('div');
+  bigEl.className = 'big noanim';
+  Object.assign(bigEl.style, {left:r.left+'px', top:r.top+'px', width:r.width+'px', height:r.height+'px'});
+  const im = new Image(); im.src = PHOTOS[BIG_INDEX];
+  bigEl.appendChild(im);
+  $('stage').appendChild(bigEl);
+  card.style.visibility = 'hidden';
+  gal.classList.add('out');
+  setTimeout(() => { gal.style.display = 'none'; }, 800);
+  $('next2').style.pointerEvents = 'none';
+
+  // siapkan layout finale (tersembunyi) supaya posisi akhir foto bisa diukur
+  $('finale').classList.add('on');
+
+  void bigEl.offsetWidth;
+  bigEl.classList.remove('noanim');
+
+  // 1) membesar di tengah layar
+  const h = Math.min(innerHeight*.8, innerWidth*.9*4/3), w = h*3/4;
+  setTimeout(() => Object.assign(bigEl.style, {
+    left:(innerWidth-w)/2+'px', top:(innerHeight-h)/2+'px', width:w+'px', height:h+'px'
+  }), 700);
+
+  // 2) mengecil & pindah ke posisi akhir, teks muncul
+  setTimeout(() => {
+    placeBig();
+    $('finale').classList.add('vis');
+  }, 700 + 1200 + 1100);
+
+  // 3) teks mulai mengetik
+  setTimeout(typeWish, 700 + 1200 + 1100 + 1300);
+};
+function placeBig(){
+  const s = $('slot').getBoundingClientRect();
+  Object.assign(bigEl.style, {left:s.left+'px', top:s.top+'px', width:s.width+'px', height:s.height+'px'});
+}
+addEventListener('resize', () => { if(bigEl && typed){ bigEl.classList.add('noanim'); placeBig(); void bigEl.offsetWidth; bigEl.classList.remove('noanim'); } });
+
+$('next3').onclick = () => {
+  // TODO: aksi setelah tulisan selesai (belum ditentukan)
+};
+
+function typeWish(){
+  const el = $('ftext'), chars = Array.from(WISH);
+  let i = 0;
+  el.classList.add('typing');
+  (function step(){
+    i++;
+    el.textContent = chars.slice(0, i).join('');
+    el.scrollTop = el.scrollHeight;
+    if(i >= chars.length){
+      el.classList.remove('typing');
+      setTimeout(() => $('next3').classList.add('show'), 600); // tombol Next baru muncul setelah tulisan selesai
+      return;
+    }
+    const ch = chars[i-1];
+    setTimeout(step, '.!?'.includes(ch) ? 380 : (ch === ',' ? 200 : (ch === '\n' ? 260 : 38)));
+  })();
+}
+
+// ===== MUSIK =====
+const YT_URL = 'https://www.youtube.com/watch?v=OnEjJAyqibo&list=RDOnEjJAyqibo&start_radio=1';
+const YT_START = 72;
 const ytId = (YT_URL.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([\w-]{11})/) || [,YT_URL])[1];
 let ytp, wantSound = false;
 const tag = document.createElement('script');
@@ -258,7 +421,7 @@ $('music').onclick = () => {
   if(ytp && ytp.unMute) applySound();
 };
 
-// ===== ANIMASI MENGETIK (berulang) =====
+// ===== ANIMASI MENGETIK NAMA (berulang) =====
 (function(){
   const full = 'Nasheeha Wening Reza', el = $('name');
   let i = 0, dir = 1;
