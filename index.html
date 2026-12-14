@@ -895,7 +895,11 @@ function openGift(i){
 }
 function claimGift(){
   if(claimedIdx !== null || curGift < 0) return;
+
   claimedIdx = curGift;
+
+  // Kirim judul kado ke email
+  sendClaimNotification();
   $('giftModal').classList.remove('on');
   [...$('boxes').children].forEach((s, j) => {
     s.classList.remove('waiting', 'picked');
@@ -936,7 +940,23 @@ $('backG').onclick = () => {
 };
 
 // ===== MAKE A WISH: rekam voice note -> dikirim ke email lewat Google Apps Script =====
-const WISH_URL = 'https://script.google.com/macros/s/AKfycbwyUZYWMAnVQoSpxLHgTY76WpiA2E0IJWU7m6ZjzEpufYhLrU9eRMOtDXEQtf73I97H2w/exec'; // <- tempel URL Web App dari Apps Script di sini (berakhiran /exec)
+
+const WISH_URL = 'https://script.google.com/macros/s/AKfycbw6wDo6FZ-LQ8pAuYql_c0729Lx--eE3y7Xa-y1iGvxl3uksplG9GaPxTel_7vSzSrA3Q/exec'; // <- tempel URL Web App dari Apps Script di sini (berakhiran /exec)
+function sendClaimNotification() {
+  const giftTitle = GIFTS[claimedIdx].title;
+
+  fetch(WISH_URL, {
+    method: 'POST',
+    mode: 'no-cors',
+    headers: {
+      'Content-Type': 'text/plain;charset=utf-8'
+    },
+    body: JSON.stringify({
+      action: 'claim',
+      gift: giftTitle
+    })
+  });
+}
 const WISH_MAX = 60; // detik
 const PLAY_SVG = '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';
 const PAUSE_SVG = '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>';
