@@ -707,17 +707,17 @@ Twenty-five years ago, the world was blessed with someone incredibly special, an
           k = cd(now, 3);
         render('w', w);
         render('k', k);
-        daysLeft = Math.floor(w.sec / 86400);
-        secLeft = w.sec;
+        daysLeft = Math.floor(k.sec / 86400);
+        secLeft = k.sec;
 
-        const isToday = w.today,
+        const isToday = k.today,
           open = isToday || TEST || UNLOCK;
         if (open !== unlocked) {
           unlocked = open;
           document.body.classList.toggle('bd', isToday || TEST);
           $('eyebrow').textContent = isToday ? 'Hari ini' : 'Counting The Days';
           $('sub').textContent = isToday ? 'IS HERE' : 'IS COMING';
-          window.giftTitle = `Happy ${w.y - BIRTH_YEAR}th Birthday ✦`;
+          window.giftTitle = `Happy ${k.y - BIRTH_YEAR}th Birthday ✦`;
         }
       }
       tick();
