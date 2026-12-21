@@ -710,14 +710,14 @@ Twenty-five years ago, the world was blessed with someone incredibly special, an
         daysLeft = Math.floor(w.sec / 86400);
         secLeft = w.sec;
 
-        const isToday = w.today,
+        const isToday = k.today,
           open = isToday || TEST || UNLOCK;
         if (open !== unlocked) {
           unlocked = open;
           document.body.classList.toggle('bd', isToday || TEST);
           $('eyebrow').textContent = isToday ? 'Hari ini' : 'Counting The Days';
           $('sub').textContent = isToday ? 'IS HERE' : 'IS COMING';
-          window.giftTitle = `Happy ${w.y - BIRTH_YEAR}th Birthday ✦`;
+          window.giftTitle = `Happy ${k.y - BIRTH_YEAR}th Birthday ✦`;
         }
       }
       tick();
@@ -1600,8 +1600,8 @@ Twenty-five years ago, the world was blessed with someone incredibly special, an
         $('kids').classList.add('ready');
       });
 
-      const YT_URL = 'https://www.youtube.com/watch?v=xzMAqu2-k6A';
-      const YT_START = 80;
+      const YT_URL = 'https://www.youtube.com/watch?v=OnEjJAyqibo&list=RDOnEjJAyqibo&start_radio=1';
+      const YT_START = 72;
       const ytId = (YT_URL.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([\w-]{11})/) || [, YT_URL])[1];
       let ytp,
         wantSound = false,
