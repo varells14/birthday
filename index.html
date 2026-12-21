@@ -710,14 +710,14 @@ Twenty-five years ago, the world was blessed with someone incredibly special, an
         daysLeft = Math.floor(w.sec / 86400);
         secLeft = w.sec;
 
-        const isToday = k.today,
+        const isToday = w.today,
           open = isToday || TEST || UNLOCK;
         if (open !== unlocked) {
           unlocked = open;
           document.body.classList.toggle('bd', isToday || TEST);
           $('eyebrow').textContent = isToday ? 'Hari ini' : 'Counting The Days';
           $('sub').textContent = isToday ? 'IS HERE' : 'IS COMING';
-          window.giftTitle = `Happy ${k.y - BIRTH_YEAR}th Birthday ✦`;
+          window.giftTitle = `Happy ${w.y - BIRTH_YEAR}th Birthday ✦`;
         }
       }
       tick();
