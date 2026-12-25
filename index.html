@@ -289,6 +289,13 @@
       .kph img.on { opacity: 1; transform: none; }
       .kc.pop .kph { animation: kpop 0.8s cubic-bezier(0.3, 1.4, 0.5, 1); }
       @keyframes kpop { 35% { transform: scale(1.2) rotate(-4deg); } 70% { transform: scale(0.96) rotate(2deg); } }
+      .flw { position: absolute; width: var(--fs); height: var(--fs); margin: calc(var(--fs) / -2) 0 0 calc(var(--fs) / -2); opacity: 0; transition: opacity 1s; }
+      #kids.ready .flw { opacity: 1; }
+      .flw svg { display: block; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 4px 6px rgba(150, 20, 75, 0.3)); animation: spin var(--sp) linear infinite; }
+      .flw:nth-of-type(even) svg { animation-direction: reverse; }
+      @keyframes spin { to { transform: rotate(360deg); } }
+      @media (max-width: 700px) { .flw.wide { display: none; } }
+      @media (prefers-reduced-motion: reduce) { .flw svg { animation: none; } }
       #deco { position: fixed; inset: 0; overflow: hidden; pointer-events: none; contain: strict; }
       #deco > * { position: absolute; display: block; }
       .petal { top: -8vh; width: var(--s); height: calc(var(--s) * 1.25); border-radius: 100% 0 100% 40%; background: linear-gradient(135deg, #fff, #ff9cc0 70%, #ff6fa0); opacity: 0.85; animation: fall var(--d) var(--dl) linear infinite; }
@@ -1310,6 +1317,19 @@ I love you, always and in all ways. ❤️`;
         wPRaf = 0,
         wTxtT = 0,
         wTxtKey = '';
+      // Lagu dijeda saat merekam / mendengar wish, lalu lanjut lagi
+      const holds = new Set();
+      let resumeSong = false;
+      function holdMusic(why) {
+        if (!holds.size && ytp && ytp.getPlayerState) resumeSong = [1, 3].includes(ytp.getPlayerState());
+        holds.add(why);
+        if (ytp && ytp.pauseVideo) ytp.pauseVideo();
+      }
+      function releaseMusic(why) {
+        if (!holds.delete(why) || holds.size || !ytp || !ytp.playVideo) return;
+        if (wantSound) applySound();
+        else if (resumeSong) ytp.playVideo();
+      }
       const wAudio = new Audio();
       wAudio.preload = 'auto';
       const wFmt = (s) => pad(Math.floor(s / 60)) + ':' + pad(Math.floor(s % 60));
@@ -1357,6 +1377,7 @@ I love you, always and in all ways. ❤️`;
         b.style.transition = '';
       }
       function openWish() {
+        if (saved.sent && wState !== 'sent') return;
         if (wState === 'idle') {
           wResetTime();
           $('wishNote').textContent = '';
@@ -1423,15 +1444,22 @@ I love you, always and in all ways. ❤️`;
           return;
         }
         wAsk = true;
+        holdMusic('rec');
         let stream;
         try {
           stream = await navigator.mediaDevices.getUserMedia({ audio: true });
         } catch (e) {
           wAsk = false;
+          releaseMusic('rec');
           $('wishNote').textContent = 'Mikrofon tidak bisa diakses. Izinkan akses mikrofon dulu ya 🤍';
           return;
         }
         wAsk = false;
+        if (!$('wishModal').classList.contains('on')) {
+          stream.getTracks().forEach((t) => t.stop());
+          releaseMusic('rec');
+          return;
+        }
         const my = ++wTok;
         const mime =
           ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4'].find((m) =>
@@ -1445,6 +1473,7 @@ I love you, always and in all ways. ❤️`;
         mr.onstop = async () => {
           levelStop();
           stream.getTracks().forEach((t) => t.stop());
+          releaseMusic('rec');
           if (my !== wTok) return;
           wState = 'proc';
           wishUI();
@@ -1487,11 +1516,13 @@ I love you, always and in all ways. ❤️`;
         if (!wAudio.paused) wPRaf = requestAnimationFrame(wPlayTick);
       }
       wAudio.onplay = () => {
+        holdMusic('play');
         $('wishPlay').innerHTML = PAUSE_SVG;
         cancelAnimationFrame(wPRaf);
         wPRaf = requestAnimationFrame(wPlayTick);
       };
       wAudio.onpause = () => {
+        releaseMusic('play');
         $('wishPlay').innerHTML = PLAY_SVG;
       };
       wAudio.onended = () => {
@@ -1534,6 +1565,7 @@ I love you, always and in all ways. ❤️`;
         if (e.target === $('wishModal')) closeWish();
       };
       $('wishBtn').onclick = openWish;
+      if (saved.sent) $('wishBtn').classList.remove('show');
 
       function wavBlob(pcm, rate) {
         const n = pcm.length,
@@ -1625,6 +1657,33 @@ I love you, always and in all ways. ❤️`;
         }
       };
 
+      (function () {
+        const ring = (n, path, fill, turn = 0) =>
+          Array.from({ length: n }, (_, i) => `<path d="${path}" fill="${fill}" stroke="#c2185b" stroke-width="1" transform="rotate(${turn + (i * 360) / n} 50 50)"/>`).join('');
+        const mawar =
+          ring(6, 'M50 50C24 38 27 4 50 6C73 4 76 38 50 50Z', '#e8447f') +
+          ring(5, 'M50 50C32 40 34 18 50 20C66 18 68 40 50 50Z', '#ff6fa0', 36) +
+          ring(4, 'M50 50C39 43 40 31 50 32C60 31 61 43 50 50Z', '#ff8fbb') +
+          '<path d="M50 50c-6-1-5-10 2-9s9 10 0 14s-16-4-12-12" fill="none" stroke="#a3124f" stroke-width="2.5" stroke-linecap="round"/>';
+        const lili =
+          ring(3, 'M50 50C30 34 40 14 50 1C60 14 70 34 50 50Z', '#fff') +
+          ring(3, 'M50 50C34 36 42 20 50 8C58 20 66 36 50 50Z', '#ffd3e3', 60) +
+          ring(6, 'M50 50L49 27Q50 22 51 27Z', '#e8a020', 30) +
+          '<circle cx="50" cy="50" r="5" fill="#f4c542"/>';
+        const rope = $('kids').querySelector('.rope');
+        [4, 11, 19, 27, 73, 81, 89, 96].forEach((x, i) => {
+          const f = document.createElement('i'),
+            t = x / 100;
+          f.className = 'flw' + (x === 19 || x === 27 || x === 73 || x === 81 ? ' wide' : '');
+          f.style.left = x + '%';
+          f.style.top = 5 + 36 * t * (1 - t) + 'px';
+          f.style.setProperty('--fs', i % 2 ? 'clamp(24px, 4vw, 46px)' : 'clamp(30px, 5vw, 58px)');
+          f.style.setProperty('--sp', 9 + (i % 4) * 2 + 's');
+          f.innerHTML = `<svg viewBox="0 0 100 100">${i % 2 ? lili : mawar}</svg>`;
+          rope.after(f);
+        });
+      })();
+
       let kidOk = [],
         kidSlots = [],
         kidPtr = 0;
@@ -1701,7 +1760,7 @@ I love you, always and in all ways. ❤️`;
       });
 
       const YT_URL = 'https://www.youtube.com/watch?v=xzMAqu2-k6A';
-      const YT_START = 81;
+      const YT_START = 80;
       const ytId = (YT_URL.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([\w-]{11})/) || [, YT_URL])[1];
       let ytp,
         wantSound = false,
@@ -1718,6 +1777,7 @@ I love you, always and in all ways. ❤️`;
       if (document.readyState === 'complete') idle(loadYT);
       else addEventListener('load', () => idle(loadYT));
       function applySound() {
+        if (holds.size) return;
         ytp.unMute();
         ytp.setVolume(70);
         ytp.playVideo();
@@ -1744,7 +1804,8 @@ I love you, always and in all ways. ❤️`;
               e.target.mute();
               e.target.seekTo(YT_START, true);
               e.target.playVideo();
-              if (wantSound) applySound();
+              if (holds.size) e.target.pauseVideo();
+              else if (wantSound) applySound();
             },
             onStateChange: (e) => {
               $('music').classList.toggle('playing', e.data === 1);
